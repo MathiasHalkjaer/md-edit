@@ -1,0 +1,19 @@
+{
+  "name": "md-edit",
+  "short_name": "md-edit",
+  "description": "A tiny Markdown editor that edits Markdown as formatted text (Milkdown Crepe).",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#f7f7f7",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ],
+  "file_handlers": [
+    { "action": "./", "accept": { "text/markdown": [".md", ".markdown"] } }
+  ],
+  "launch_handler": { "client_mode": "navigate-new" }
+}

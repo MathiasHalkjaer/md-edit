@@ -1,0 +1,26 @@
+html, body { margin: 0; height: 100%; }
+body {
+  display: flex; flex-direction: column;
+  font: 13px system-ui, sans-serif;
+  background: var(--crepe-color-background, #fff);
+  color: var(--crepe-color-on-background, #222);
+}
+#bar {
+  display: flex; align-items: center; gap: 4px;
+  padding: 4px 8px; border-bottom: 1px solid #8883;
+  position: sticky; top: 0; z-index: 10;
+  background: inherit;
+}
+#bar button {
+  font: inherit; color: inherit; background: none; border: 0;
+  padding: 4px 8px; border-radius: 4px; cursor: pointer;
+}
+#bar button:hover { background: #8882; }
+#name { margin-left: 12px; opacity: .7; }
+#dirty { opacity: .7; }
+#msg { margin-left: auto; opacity: .6; }
+#editor { flex: 1; overflow: auto; }
+#editor .milkdown { max-width: 860px; margin: 0 auto; }
+@media (prefers-color-scheme: dark) {
+  body { background: #1b1b1d; color: #e6e6e6; }
+}
