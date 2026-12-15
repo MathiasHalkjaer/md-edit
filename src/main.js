@@ -1,5 +1,8 @@
 import { Crepe } from '@milkdown/crepe';
 import { remarkStringifyOptionsCtx } from '@milkdown/kit/core';
+import { htmlSchema } from '@milkdown/kit/preset/commonmark';
+import { $view } from '@milkdown/kit/utils';
+import DOMPurify from 'dompurify';
 import '@milkdown/crepe/theme/common/style.css';
 import '@milkdown/crepe/theme/frame.css';
 import frameDark from '@milkdown/crepe/theme/frame-dark.css?inline';
@@ -18,6 +21,20 @@ let crepe = null;
 let handle = null; // FileSystemFileHandle of the open file, null for a new one
 let original = ''; // the text as opened or last saved
 let dirty = false;
+let source = false; // showing the raw Markdown instead of the formatted view
+// The text the editor was built from, and how the editor writes it out. The editor rewrites Markdown in
+// its own style, so "unchanged" means the editor's output still equals what it gave right after loading.
+let base = { text: '', md: '' };
+
+// HTML in the Markdown is shown formatted (sanitized: no scripts, no event handlers) and kept unchanged
+// on save. Edit it in Source view.
+const htmlView = $view(htmlSchema.node, () => (node) => {
+  const dom = document.createElement('span');
+  dom.className = 'md-html';
+  dom.title = 'HTML: edit it in Source view';
+  dom.innerHTML = DOMPurify.sanitize(node.attrs.value);
+  return { dom, ignoreMutation: () => true, stopEvent: () => false };
+});
 
 function setDirty(value) {
   dirty = value;
@@ -31,7 +48,9 @@ function say(text) {
   say.t = setTimeout(() => ($('msg').textContent = ''), 2500);
 }
 
-async function load(text, name, fileHandle) {
+const changed = (md) => md !== base.md || base.text !== original;
+
+async function build(text) {
   crepe?.destroy();
   $('editor').replaceChildren();
   crepe = new Crepe({
@@ -43,8 +62,40 @@ async function load(text, name, fileHandle) {
   crepe.editor.config((ctx) => {
     ctx.update(remarkStringifyOptionsCtx, (o) => ({ ...o, bullet: '-', emphasis: '_', strong: '*', rule: '-', fences: true }));
   });
-  crepe.on((l) => l.markdownUpdated((_, md) => setDirty(md !== original)));
+  crepe.editor.use(htmlView);
+  crepe.on((l) => l.markdownUpdated((_, md) => setDirty(changed(md))));
   await crepe.create();
+  base = { text, md: crepe.getMarkdown() };
+}
+
+// The text to save or show as source: untouched lines stay exactly as they were in the file.
+function current() {
+  if (source) return $('source').value;
+  const md = crepe.getMarkdown();
+  return md === base.md ? base.text : md;
+}
+
+async function showSource(on) {
+  if (on === source) return;
+  if (on) {
+    $('source').value = current();
+    source = true;
+  } else {
+    const text = $('source').value;
+    source = false;
+    await build(text);
+    setDirty(text !== original);
+  }
+  $('source').hidden = !on;
+  $('editor').hidden = on;
+  $('toggle').textContent = on ? 'Formatted' : 'Source';
+  (on ? $('source') : $('editor').querySelector('.ProseMirror'))?.focus();
+}
+
+async function load(text, name, fileHandle) {
+  await showSource(false);
+  original = text;
+  await build(text);
   handle = fileHandle;
   original = text;
   $('name').textContent = name;
@@ -70,7 +121,7 @@ async function open() {
 
 async function save(as = false) {
   // Unchanged: keep the file exactly as it was.
-  const text = dirty ? crepe.getMarkdown() : original;
+  const text = current();
   try {
     if (as || !handle) {
       handle = await showSaveFilePicker({ types, suggestedName: $('name').textContent });
@@ -93,6 +144,8 @@ $('new').onclick = () => discardOk() && load('', 'Untitled.md', null);
 $('open').onclick = open;
 $('save').onclick = () => save();
 $('saveas').onclick = () => save(true);
+$('toggle').onclick = () => showSource(!source);
+$('source').oninput = () => setDirty($('source').value !== original);
 
 addEventListener('keydown', (e) => {
   if (!(e.ctrlKey || e.metaKey)) return;
@@ -100,6 +153,7 @@ addEventListener('keydown', (e) => {
   if (k === 's') { e.preventDefault(); save(e.shiftKey); }
   else if (k === 'o') { e.preventDefault(); open(); }
   else if (k === 'n' && !e.shiftKey) { e.preventDefault(); $('new').click(); }
+  else if (k === 'e') { e.preventDefault(); showSource(!source); }
 });
 
 addEventListener('beforeunload', (e) => { if (dirty) e.preventDefault(); });

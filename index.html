@@ -15,11 +15,13 @@
       <button id="open" title="Open (Ctrl+O)">Open</button>
       <button id="save" title="Save (Ctrl+S)">Save</button>
       <button id="saveas" title="Save as (Ctrl+Shift+S)">Save as</button>
+      <button id="toggle" title="Raw Markdown (Ctrl+E)">Source</button>
       <span id="name">Untitled.md</span>
       <span id="dirty" title="Unsaved changes" hidden>●</span>
       <span id="msg" role="status"></span>
     </header>
     <main id="editor"></main>
+    <textarea id="source" spellcheck="false" hidden></textarea>
     <script type="module" src="./src/main.js"></script>
   </body>
 </html>

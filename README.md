@@ -12,8 +12,10 @@ double-click: right-click a `.md` file → Open with → md-edit → Always.
 |---|---|
 | Ctrl+N / Ctrl+O | New / Open |
 | Ctrl+S / Ctrl+Shift+S | Save / Save as |
+| Ctrl+E | Source view (the raw Markdown) and back |
 
-Drop a file on the window to open it. A file you open and save without changes is written back exactly as it was;
+Drop a file on the window to open it. HTML in a file is shown formatted (sanitized) and saved unchanged; edit it in
+Source view. A file you open and save without changes is written back exactly as it was;
 an edited file is written as Markdown again (`-` bullets, fenced code).
 
 **Build:** `npm install`, then `npm run dev`, or `npm run build` for `dist/`. Pushing to `main` deploys to GitHub
