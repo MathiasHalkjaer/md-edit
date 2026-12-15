@@ -34,7 +34,11 @@ function say(text) {
 async function load(text, name, fileHandle) {
   crepe?.destroy();
   $('editor').replaceChildren();
-  crepe = new Crepe({ root: $('editor'), defaultValue: text });
+  crepe = new Crepe({
+    root: $('editor'),
+    defaultValue: text,
+    featureConfigs: { [Crepe.Feature.Placeholder]: { text: 'Start writing, or open a file (Ctrl+O). Type / for headings, lists, tables…' } },
+  });
   // Write Markdown the common way, so saving changes as little as possible.
   crepe.editor.config((ctx) => {
     ctx.update(remarkStringifyOptionsCtx, (o) => ({ ...o, bullet: '-', emphasis: '_', strong: '*', rule: '-', fences: true }));
